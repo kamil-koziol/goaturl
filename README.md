@@ -11,7 +11,7 @@ example: https://google.com -> /abcabcabc
 
 ## Other requirements
 - [] Tests
-- [] Linting and formatting
+- [x] Linting and formatting
 - [] Use cache for the links and store them in some redis?
 - [] Track each request example with some requestId (logging)
 - [] Containerization
