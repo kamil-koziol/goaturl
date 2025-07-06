@@ -7,5 +7,5 @@ type HealthResponse struct {
 }
 
 func (app *Application) HandleGetHealth(w http.ResponseWriter, r *http.Request) {
-	_ = WriteJSON(w, HealthResponse{Status: "OK"})
+	_ = WriteJSON(w, HealthResponse{Status: "OK"}, http.StatusOK, nil)
 }
