@@ -3,6 +3,7 @@ package application
 import (
 	"encoding/json"
 	"io"
+	"log"
 	"net/http"
 )
 
@@ -36,6 +37,16 @@ type ErrorResponse struct {
 
 func (app *Application) errorResponse(w http.ResponseWriter, resp ErrorResponse) {
 	_ = WriteJSON(w, resp, resp.Status, nil)
+}
+
+func (app *Application) internalServerErrrorResponse(w http.ResponseWriter, err error) {
+	// TODO: log error
+	log.Printf("internal server error: %v", err)
+	resp := ErrorResponse{
+		Status: http.StatusInternalServerError,
+		Error:  err,
+	}
+	app.errorResponse(w, resp)
 }
 
 func (app *Application) badRequestErrorResponse(w http.ResponseWriter, err error) {

@@ -1,5 +1,6 @@
 package application
 
 type Config struct {
-	Port int
+	Port     int
+	MongoURI string
 }
