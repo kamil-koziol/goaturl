@@ -6,3 +6,6 @@ lint-fix:
 
 format:
 	golangci-lint fmt
+
+test:
+	go test ./...

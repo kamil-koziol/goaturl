@@ -1,7 +1,7 @@
 package application
 
 import (
-	"fmt"
+	"net"
 	"net/http"
 
 	"github.com/go-chi/chi/v5"
@@ -19,7 +19,8 @@ func (app *Application) Routes() *chi.Mux {
 	return r
 }
 
-func (app *Application) Run() error {
+func (app *Application) Run(listener net.Listener) error {
 	r := app.Routes()
-	return http.ListenAndServe(fmt.Sprintf(":%d", app.Config.Port), r)
+
+	return http.Serve(listener, r)
 }

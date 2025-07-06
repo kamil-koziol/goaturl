@@ -1,7 +1,9 @@
 package main
 
 import (
+	"fmt"
 	"log"
+	"net"
 
 	application "github.com/kamil-koziol/goaturl/internal/app"
 )
@@ -15,7 +17,12 @@ func main() {
 		Config: config,
 	}
 
-	err := app.Run()
+	listener, err := net.Listen("tcp", fmt.Sprintf(":%d", config.Port))
+	if err != nil {
+		log.Fatalf("failed to start listener: %v", err)
+	}
+
+	err = app.Run(listener)
 	if err != nil {
 		log.Fatalf("failure during run: %v", err)
 	}
