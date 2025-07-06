@@ -13,8 +13,7 @@ func TestHandleGetHealth(t *testing.T) {
 		t.Fatalf("%s", err)
 	}
 
-	healthResp := HealthResponse{}
-	err = ReadJSON(resp.Body, &healthResp)
+	healthResp, err := ReadJSON[HealthResponse](resp.Body)
 	if err != nil {
 		t.Fatalf("%s", err)
 	}

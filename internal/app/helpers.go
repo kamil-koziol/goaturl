@@ -15,8 +15,13 @@ func WriteJSON(w http.ResponseWriter, payload any, status int, header http.Heade
 	return json.NewEncoder(w).Encode(payload)
 }
 
-func ReadJSON(b io.Reader, p any) error {
-	return json.NewDecoder(b).Decode(p)
+func ReadJSON[T any](b io.Reader) (*T, error) {
+	var p T
+	err := json.NewDecoder(b).Decode(&p)
+	if err != nil {
+		return nil, err
+	}
+	return &p, nil
 }
 
 func (app *Application) writeJSON(w http.ResponseWriter, payload any, status int, header http.Header) {
