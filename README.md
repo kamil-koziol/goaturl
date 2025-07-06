@@ -21,6 +21,7 @@ have other authentication service and it will be based on `X-User` header
 - [] Gather statistics on the clicked links
 - [] Rate limit
 - [] Avoid single point of failures
+- [x] Healthcheck endpoint
 
 # Architecture decisions
 
