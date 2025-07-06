@@ -40,7 +40,6 @@ func (app *Application) errorResponse(w http.ResponseWriter, resp ErrorResponse)
 }
 
 func (app *Application) internalServerErrrorResponse(w http.ResponseWriter, err error) {
-	// TODO: log error
 	log.Printf("internal server error: %v", err)
 	resp := ErrorResponse{
 		Status: http.StatusInternalServerError,
@@ -52,6 +51,14 @@ func (app *Application) internalServerErrrorResponse(w http.ResponseWriter, err 
 func (app *Application) badRequestErrorResponse(w http.ResponseWriter, err error) {
 	resp := ErrorResponse{
 		Status: http.StatusBadRequest,
+		Error:  err,
+	}
+	app.errorResponse(w, resp)
+}
+
+func (app *Application) notFoundErrorResponse(w http.ResponseWriter, err error) {
+	resp := ErrorResponse{
+		Status: http.StatusNotFound,
 		Error:  err,
 	}
 	app.errorResponse(w, resp)

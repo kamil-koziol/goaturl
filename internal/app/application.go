@@ -19,6 +19,7 @@ func (app *Application) Routes() *chi.Mux {
 	r.Use(middleware.Logger)
 	r.Get("/health", app.HandleGetHealth)
 	r.Post("/urls", app.HandleCreateURL)
+	r.Get("/{source}", app.HandleGetURL)
 	return r
 }
 

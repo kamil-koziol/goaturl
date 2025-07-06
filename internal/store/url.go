@@ -12,10 +12,7 @@ import (
 
 type URLStore interface {
 	Create(ctx context.Context, url *model.URL) error
-	Get(ctx context.Context, target string) (model.URL, error)
-	// GetAndUpdateCount will be used to retrieve current count for
-	// created urls
-	GetAndUpdateCount(ctx context.Context) (int, error)
+	Get(ctx context.Context, source string) (*model.URL, error)
 }
 
 type MongoURLStore struct {
@@ -26,9 +23,6 @@ func (s *MongoURLStore) Create(ctx context.Context, url *model.URL) error {
 	url.CreatedAt = time.Now().UTC()
 
 	result, err := s.coll.InsertOne(ctx, url)
-	if err == mongo.ErrNoDocuments {
-		return fmt.Errorf("%w: %w", ResourceNotFound, err)
-	}
 	if err != nil {
 		return fmt.Errorf("%w: %w", DatabaseError, err)
 	}
@@ -42,10 +36,16 @@ func (s *MongoURLStore) Create(ctx context.Context, url *model.URL) error {
 	return nil
 }
 
-func (s *MongoURLStore) Get(ctx context.Context, target string) (model.URL, error) {
-	panic("unimplemented")
-}
+func (s *MongoURLStore) Get(ctx context.Context, source string) (*model.URL, error) {
+	filter := bson.D{{Key: "source", Value: source}}
 
-func (s *MongoURLStore) GetAndUpdateCount(ctx context.Context) (int, error) {
-	panic("unimplemented")
+	var result model.URL
+	if err := s.coll.FindOne(ctx, filter).Decode(&result); err != nil {
+		if err == mongo.ErrNoDocuments {
+			return nil, fmt.Errorf("%w: %w", ResourceNotFound, err)
+		}
+		return nil, fmt.Errorf("%w: %w", DatabaseError, err)
+	}
+
+	return &result, nil
 }
