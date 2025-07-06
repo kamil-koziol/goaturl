@@ -5,6 +5,9 @@ import (
 	"fmt"
 	"log"
 	"net"
+	"net/url"
+	"os"
+	"strconv"
 
 	application "github.com/kamil-koziol/goaturl/internal/app"
 	"github.com/kamil-koziol/goaturl/internal/services"
@@ -13,11 +16,34 @@ import (
 	"go.mongodb.org/mongo-driver/v2/mongo/options"
 )
 
+func Env(name string, fallback string) string {
+	val := os.Getenv(name)
+	if val == "" {
+		return fallback
+	}
+
+	return val
+}
+
+func EnvInt(name string, fallback int) int {
+	val := os.Getenv(name)
+	if val == "" {
+		return fallback
+	}
+
+	intVal, err := strconv.Atoi(val)
+	if err != nil {
+		return fallback
+	}
+
+	return intVal
+}
+
 func main() {
 	// TODO read this from env
 	config := application.Config{
-		Port:     3000,
-		MongoURI: "mongodb://localhost/goaturl",
+		Port:     EnvInt("PORT", 3000),
+		MongoURI: Env("MONGO_URI", "mongodb://localhost:27017/goaturl"),
 	}
 
 	// Connect to DB
@@ -31,7 +57,16 @@ func main() {
 		}
 	}()
 
-	db := mongoClient.Database("goaturl")
+	mongoURI, err := url.Parse(config.MongoURI)
+	if err != nil {
+		panic(err)
+	}
+
+	if mongoURI.Path == "" {
+		log.Fatalf("please provide database")
+	}
+
+	db := mongoClient.Database(mongoURI.Path[1:])
 	storage := store.NewStorage(db)
 
 	app := application.Application{
@@ -43,10 +78,13 @@ func main() {
 		},
 	}
 
-	listener, err := net.Listen("tcp", fmt.Sprintf(":%d", config.Port))
+	address := fmt.Sprintf(":%d", config.Port)
+	listener, err := net.Listen("tcp", address)
 	if err != nil {
 		log.Fatalf("failed to start listener: %v", err)
 	}
+
+	log.Printf("Starting at: %s", address)
 
 	err = app.Run(listener)
 	if err != nil {
