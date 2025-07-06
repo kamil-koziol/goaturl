@@ -19,6 +19,11 @@ func ReadJSON(b io.Reader, p any) error {
 	return json.NewDecoder(b).Decode(p)
 }
 
+func (app *Application) writeJSON(w http.ResponseWriter, payload any, status int, header http.Header) {
+	// TODO: try to handle this by gracefully closing connection
+	_ = WriteJSON(w, payload, status, header)
+}
+
 type ErrorResponse struct {
 	Status int `json:"status"`
 	Error  any `json:"error"`
