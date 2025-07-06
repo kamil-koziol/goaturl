@@ -22,6 +22,7 @@ have other authentication service and it will be based on `X-User` header
 - [] Rate limit
 - [] Avoid single point of failures
 - [x] Healthcheck endpoint
+- [] API documentation
 
 # Architecture decisions
 
