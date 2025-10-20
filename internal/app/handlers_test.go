@@ -1,50 +1,42 @@
 package application
 
 import (
+	"bytes"
 	"encoding/json"
 	"net/http"
 	"testing"
 
 	"github.com/kamil-koziol/goaturl/internal/model"
+	"github.com/stretchr/testify/require"
 )
 
 func TestHandleGetHealth(t *testing.T) {
 	_, appURL := createTestApplication(t)
 
 	resp, err := http.Get(appURL + "/health")
-	if err != nil {
-		t.Fatalf("%s", err)
-	}
-
-	if resp.StatusCode != http.StatusOK {
-		t.Fatal("should be %d is %d", http.StatusOK, resp.StatusCode)
-	}
+	require.NoError(t, err)
+	require.Equal(t, resp.StatusCode, 200)
 
 	healthResp, err := ReadJSON[HealthResponse](resp.Body)
-	if err != nil {
-		t.Fatalf("%s", err)
-	}
-
-	if healthResp.Status != "OK" {
-		t.Errorf("should be OK")
-	}
+	require.NoError(t, err)
+	require.Equal(t, healthResp.Status, "OK")
 }
 
 func TestHandleCreateURL(t *testing.T) {
 	_, appURL := createTestApplication(t)
 
-	return json.NewEncoder(w).Encode(payload)
-	resp, err := http.Post(appURL+"/urls", "application/json", payload)
-	if err != nil {
-		t.Fatalf("%s", err)
+	payload := CreateUrlRequest{
+		Target: "https://google.com",
 	}
 
-	healthResp, err := ReadJSON[HealthResponse](resp.Body)
-	if err != nil {
-		t.Fatalf("%s", err)
-	}
+	b, err := json.Marshal(payload)
+	require.NoError(t, err)
 
-	if healthResp.Status != "OK" {
-		t.Errorf("should be OK")
-	}
+	resp, err := http.Post(appURL+"/urls", "application/json", bytes.NewBuffer(b))
+	require.NoError(t, err)
+	require.Equal(t, resp.StatusCode, 201)
+
+	url, err := ReadJSON[model.URL](resp.Body)
+	require.NoError(t, err)
+	require.Equal(t, url.Target, payload.Target)
 }
