@@ -2,6 +2,10 @@
 
 Simple URL shortener for a 4-hour max challenge that can be used in production
 
+# Recording
+
+https://youtu.be/g8-5oxWAv3g
+
 # Requirements
 
 - [x] User can provide link for example google.com and have it shortened to random string
