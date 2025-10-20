@@ -4,10 +4,10 @@ Simple URL shortener for a 4-hour max challenge that can be used in production
 
 # Requirements
 
-- [] User can provide link for example google.com and have it shortened to random string
+- [x] User can provide link for example google.com and have it shortened to random string
 example: https://google.com -> /abcabcabc
 - [] User can provide custom links that will also redirect ex. https://google.com -> /customuserurl
-- [] The shortened link will redirect user to the original website
+- [x] The shortened link will redirect user to the original website
 
 ## Other requirements
 - [] Tests

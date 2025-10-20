@@ -3,7 +3,9 @@ package application
 import (
 	"fmt"
 	"net"
+	"strconv"
 	"testing"
+	"time"
 )
 
 func createTestApplication(t *testing.T) (*Application, string) {
@@ -12,14 +14,17 @@ func createTestApplication(t *testing.T) (*Application, string) {
 		panic(err)
 	}
 
+	randomId := strconv.Itoa(int(time.Now().UnixNano()))
+
 	config := Config{
-		Port: listener.Addr().(*net.TCPAddr).Port,
+		Port:     listener.Addr().(*net.TCPAddr).Port,
+		MongoURI: randomId,
 	}
 
 	app := Application{
 		Config: config,
 	}
 
-	go app.Run(listener) // TODO: fix leaky goroutine
+	go app.Run(listener)
 	return &app, fmt.Sprintf("http://localhost:%d", config.Port)
 }
